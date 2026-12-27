@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="//fonts.googleapis.com/css?family=Roboto:400,700" rel="stylesheet" type="text/css">
+<link rel="stylesheet" href="/css/normalize.css">
+<link rel="stylesheet" href="/css/skeleton.css">
+<link rel="stylesheet" href="/css/custom.css">
+<link rel="alternate" href="/index.xml" type="application/rss+xml" title="naonya3.me">
+<title>公園で犬を追いかけるゲームを作った - naonya3.me</title>
+<meta name="description" content="ブラウザで遊べる無料のゲーム「公園いぬさがし」と、その作り方。犬は箱から、音は数式から。">
+<meta property="og:title" content="公園で犬を追いかけるゲームを作った">
+<meta property="og:description" content="ブラウザで遊べる無料のゲーム「公園いぬさがし」と、その作り方。犬は箱から、音は数式から。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://naonya3.me/post/2026/12/28/inu-sagashi/">
+<meta property="og:image" content="https://naonya3.me/post/2026/12/28/inu-sagashi/title.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+
+<div class="container">
+
+	<header role="banner">
+		<div class="header-logo">
+			<a href="/"><img src="/img/logo.jpg" width="60" height="60" alt="naonya3.me"></a>
+		</div>
+		
+	</header>
+
+
+	<main role="main">
+		<article itemscope itemtype="http://schema.org/BlogPosting">
+			<h1 class="entry-title" itemprop="headline">公園で犬を追いかけるゲームを作った</h1>
+			<span class="entry-meta"><time itemprop="datePublished" datetime="2026-12-28">December 28, 2026</time></span>
+			<section itemprop="entry-text">
+
+<p>作った。ブラウザで動く。無料。</p>
+
+<p><a href="/inu-sagashi/"><img src="title.jpg" width="1200" height="676" alt="公園いぬさがしのタイトル画面" /></a></p>
+
+<p><strong><a href="/inu-sagashi/">公園いぬさがしで遊ぶ</a></strong>（読み込みは20MB弱。音が出る）</p>
+
+<p>公園に隠れた犬を7匹見つけて、追いかけて、捕まえる。1周2分くらい。スマホでも動く。</p>
+
+<p>犬は本気で逃げる。</p>
+
+<p>7匹そろうと、こうなる。</p>
+
+<p><video src="run.mp4" poster="run.jpg" width="960" height="540" style="max-width:100%;height:auto" autoplay muted loop playsinline controls></video></p>
+
+<p>何のゲームなのかは自分でもよくわからない。以下、できるまでの話。</p>
+
+<hr />
+
+<h1 id="1か月前はこうだった">1か月前はこうだった</h1>
+
+<p>最初の版は11月末にできていた。</p>
+
+<p><img src="before.jpg" width="1280" height="360" alt="11月末の版。無地の箱をかぶった灰色の人が、のっぺりした公園を走っている" /></p>
+
+<p>走って、犬を見つけて、捕まえる。遊びの芯はこのときからある。ただ、タイトルも音もないし、画面の文字はどう見てもデバッグ用。</p>
+
+<p>そのまま置いてあったのを、Claude Opus 5.6が出たので試しにリビルドしてもらった。半日でこうなった。</p>
+
+<p><img src="after.jpg" width="1280" height="360" alt="作り直した版。赤いふろしきの箱をかぶった子が、草や街並みのある公園を犬と走っている" /></p>
+
+<p>見た目だけじゃなくて、ゲームとしてもちゃんと面白くなった。見つけた犬に寄るカメラも、犬の性格も、音も、最後の記念写真も、全部このときに入ったもの。</p>
+
+<h1 id="犬は箱から作る">犬は箱から作る</h1>
+
+<p>3Dの犬をどう用意するか。</p>
+
+<p>まず、箱を組み合わせただけの犬を作って、スクリプトで歩かせた。動きはいけそうだったので、次は見た目を犬にしたい。</p>
+
+<p>落ち着いた手順はこう。</p>
+
+<p><img src="steps.jpg" width="1440" height="720" alt="コーギーができるまでの6段階。箱の犬、角を丸めた犬、AIの描いた絵、AIの起こした3D、色と骨を入れた犬、ゲームの中で走る犬" /></p>
+
+<ol>
+<li>箱の犬。三角形428枚。これは胴の長いやつ</li>
+<li>角を丸める。これが下絵になる</li>
+<li>下絵に合わせて、画像生成AI（Z-Image-Turbo）にコーギーを描かせる</li>
+<li>その絵を、TRELLIS.2で3Dに起こす。三角形が約20万枚ある</li>
+<li>約1.7万枚まで減らして、色を塗り直して、骨を20本入れる</li>
+<li>走る</li>
+</ol>
+
+<p>下絵のおかげで立ち方がそろうので、骨入れはスクリプトで済む。歩きも全力疾走も、足の軌道を計算して動かしている。手付けのアニメーションはない。</p>
+
+<h1 id="変な犬たち">変な犬たち</h1>
+
+<p>当然、最初からこうはならない。</p>
+
+<p><img src="fails.jpg" width="1280" height="960" alt="うまくいかなかった犬の絵。左上は箱のままの犬、右上は耳が二組ある犬、左下は頭だけ四角い犬、右下は粘土の人形のような犬" /></p>
+
+<ul>
+<li>左上: 箱の犬をそのまま下絵にしたら、箱の犬が出てきた。そりゃそうだ。それで角を丸めることにした</li>
+<li>右上: 立ち耳と垂れ耳が両方ついた</li>
+<li>左下: 頭だけ箱のまま</li>
+<li>右下: ちゃんと犬。でも粘土の人形っぽくて、カクカクした公園に置くと浮く。なので全部カクカクで作り直した</li>
+</ul>
+
+<p>3Dにしてからも変なことは起きる。絵に薄い影が残っていると、影まで立体になる。後ろ足から板を生やした犬が、板をばたつかせながら歩いていた。絵の背景を先に抜いたら直った。</p>
+
+<p>後ろ向きに歩く犬もいた。しっぽが高く上がっているせいで、しっぽのほうを頭だと判定していた。</p>
+
+<h1 id="ノートPCは87℃">ノートPCは87℃</h1>
+
+<p>絵はMacで、3DはRTX 3070（VRAM 8GB）のWindowsのノートPCで作った。</p>
+
+<p>1匹1分くらいで出てくる。ただし、その1分でGPUが87℃まで上がって、勝手に速度が落ちる。続けて回すと57秒、67秒、75秒、82秒とどんどん遅くなる。なので1匹作っては2〜3分冷ます。犬より冷却のほうが長い。</p>
+
+<p>3Dを起こすAIも、途中で乗り換えた。最初はHunyuan3D-2を使っていて、16匹そろって公園を走るところまで行った。ただ、これは試作用と割り切っていた。ライセンスで、出力をEU、イギリス、韓国では使えない。ブラウザゲームは世界中から開けるので、これでは出せない。</p>
+
+<p>そこでMITライセンスのTRELLIS.2に替えて、16匹全部作り直した。公式にはVRAM 24GBと書いてあるやつだけど、ComfyUIで動かしたら8GBにぎりぎり収まった。</p>
+
+<p>ここまで全部、11月末の2日間の話。</p>
+
+<h1 id="犬はそのまま">犬はそのまま</h1>
+
+<p>というわけで、リビルドのときも犬だけは変えていない。</p>
+
+<p>Opus 5.6でモデリングからやり直せば、もっとそれらしい犬になると思う。でも、なんか愛嬌があるので、そのままにしている。</p>
+
+<h1 id="性格は8種類">性格は8種類</h1>
+
+<p>見た目だけ16種類いても、逃げ方が同じだとすぐ飽きる。なので性格をつけた。</p>
+
+<p><img src="corgi.jpg" width="1200" height="676" alt="見つかったコーギー。性格は「やる気は最初だけ」、一言は「足の長さで察してほしい」" /></p>
+
+<p>まっすぐ逃げるやつ、フェイントをかけるやつ、ぐるぐる回るやつ、立ち止まって煽ってくるやつ。柴犬は煽ってくる。</p>
+
+<h1 id="音は数式">音は数式</h1>
+
+<p>効果音も曲も鳴き声も、全部Pythonのスクリプトが波形を計算して作っている。録音も素材集も、音を作るAIも使っていない。</p>
+
+<p>「ワン」は、倍音を重ねて、口を開けて閉じるときの響きの変化を真似すると、ちゃんと「ワン」に聞こえる。人間の「ワ」と「ン」と同じ理屈。</p>
+
+<p>曲は8つの層に分けてあって、犬を捕まえるたびに楽器が増える。</p>
+
+<h1 id="公園は先に全部歩かせる">公園は先に全部歩かせる</h1>
+
+<p>公園の配置は自動で作っている。自動で作ると、たまにクリアできない公園ができる。</p>
+
+<p>なので、公開する前に全部の公園を自動操縦に遊ばせて、7匹捕まえられたものだけを入れた。32個作って、1個は配置の時点で失格。残りの31個は全部クリアできた。自動操縦の記録は、速い公園で64秒、遅い公園で97秒。</p>
+
+<p>人間のほうが遅いと思う。</p>
+
+<h1 id="軽くする">軽くする</h1>
+
+<p>ゲームエンジンはGodot 4.7。ブラウザ向けにそのまま書き出すと、エンジンだけで39.5MBある。使っていない機能を外してビルドし直したら21.4MBになった。</p>
+
+<h1 id="誰が書いたのか">誰が書いたのか</h1>
+
+<p>コードはClaudeが書いた。ゲーム本体も、骨を入れるスクリプトも、音を作る数式も。</p>
+
+<p>自分がやったのは、まず「公園で犬を探すゲームを作る」と宣言したこと。ローカルで3Dモデルをどこまで作れるか試したくて、精度を上げていくためのお題がほしかった。</p>
+
+<p>あとは、ダッシュに演出を足すとか、犬の逃げ方とか、エンディングは全員で走るとか。そういう、ちょっと面白くなりそうな指示を出したくらい。</p>
+
+<p>使ったAIとライセンスは<a href="/inu-sagashi/credits.html">クレジット</a>にまとめてある。</p>
+
+<p><img src="result.jpg" width="1200" height="676" alt="結果の画面。7匹と撮った記念写真" /></p>
+
+<p>最後に記念写真が撮れる。ちょっとした休憩にどうぞ。</p>
+
+<p>お し ま い。</p>
+
+			</section>
+		</article>
+	</main>
+
+
+	<footer role="contentinfo">
+		<div class="hr"></div>
+		<div class="footer-link">
+			
+			<a href="https://twitter.com/naonya3" target="_blank">Twitter</a>
+			<a href="https://www.facebook.com/naonya3" target="_blank">Facebook</a>
+			
+			
+		</div>
+		<div class="copyright">Copyright &copy; naonya3 All rights reserved.</div>
+	</footer>
+
+</div>
+
+</body>
+</html>
