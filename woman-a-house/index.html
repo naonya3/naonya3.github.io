@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script>if(location.protocol==='http:'&&location.hostname==='naonya3.me')location.replace('https:'+location.href.slice(5))</script>
+<meta name="description" content="3Dの人が2階建ての家で一日を暮らす。それを眺めるだけのもの。ブラウザで動く。">
+<meta property="og:title" content="家で暮らす人">
+<meta property="og:description" content="3Dの人が2階建ての家で一日を暮らす。それを眺めるだけのもの。ブラウザで動く。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://naonya3.me/woman-a-house/">
+<meta property="og:image" content="https://naonya3.me/woman-a-house/ogp.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<title>家で暮らす人</title>
+<style>
+html,body{position:fixed;inset:0;margin:0;overflow:hidden;overscroll-behavior:none;background:#d9c9b4;color:#4a382c;font:15px/1.7 "Hiragino Sans","Yu Gothic",sans-serif}
+canvas{display:block;outline:none;touch-action:none;-webkit-user-select:none;user-select:none}
+#load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#d9c9b4;transition:opacity .5s}
+#load.off{opacity:0;pointer-events:none}
+#load h1{font-size:18px;font-weight:600;margin:0;letter-spacing:.06em}
+#bar{width:min(320px,70vw);height:6px;border-radius:3px;background:#c4b19a;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:#8a5f43;border-radius:3px}
+#msg{margin:0;font-variant-numeric:tabular-nums;text-align:center;padding:0 20px;white-space:pre-line}
+#hint{position:absolute;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:6px 16px;border-radius:18px;background:rgba(74,56,44,.72);color:#fdf6ea;pointer-events:none;transition:opacity .4s;opacity:0;white-space:nowrap}
+#hint.on{opacity:1}
+#ui{position:absolute;left:calc(12px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));display:none;gap:6px;flex-wrap:wrap;max-width:62vw}
+#ui.on{display:flex}
+#ui button,#ui a{font:13px/1 "Hiragino Sans","Yu Gothic",sans-serif;padding:9px 12px;border:0;border-radius:16px;background:rgba(74,56,44,.6);color:#fdf6ea;text-decoration:none;cursor:pointer;touch-action:manipulation}
+</style>
+
+</head>
+<body>
+<canvas id="canvas" tabindex="0">この画面には canvas が要ります。</canvas>
+<div id="ui"><button id="b-mode">操作する</button><button id="b-text">文字を消す</button><button id="b-mute">音を消す</button><a href="credits.html">クレジット</a><a href="/post/2026/12/29/woman-a-house/">できるまで</a></div>
+<div id="load"><h1>家で暮らす人</h1><div id="bar"><i></i></div><p id="msg" role="status">読み込んでいます</p></div>
+<div id="hint">画面を押すと音が出ます</div>
+<script src="index.js"></script>
+<script>
+(() => {
+  const cfg = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":29984208,"index.wasm":21418463},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, $ = (i) => document.getElementById(i);
+  cfg.args = ["--"];
+  const fail = (e) => { console.error(e); $("load").classList.remove("off"); $("bar").style.display = "none"; $("msg").textContent = "動かせませんでした\n" + (e && e.message || e); };
+  const missing = Engine.getMissingFeatures({ threads: false });
+  if (missing.length) { fail(missing.join("\n")); return; }
+  const mb = (n) => (n / 1e6).toFixed(1);
+  let started = false;
+  // 画面のボタンは、ゲームのキー（M・H・N）を押した事にする。キーで替えても札が合うよう、押されたキーを見て替える
+  const keys = { KeyM: ["b-mode", "操作する", "眺める"], KeyH: ["b-text", "文字を消す", "文字を出す"], KeyN: ["b-mute", "音を消す", "音を出す"] }, on = {};
+  addEventListener("keydown", (e) => {
+    const k = keys[e.code];
+    if (!k || e.repeat || !started) return;
+    on[e.code] = !on[e.code];
+    $(k[0]).textContent = k[on[e.code] ? 2 : 1];
+    if (e.code === "KeyM" && on.KeyM) { $("hint").textContent = "床を押すと歩く。物を押すと使う"; $("hint").classList.add("on"); setTimeout(() => $("hint").classList.remove("on"), 6000); }
+  }, true);
+  for (const [code, k] of Object.entries(keys)) $(k[0]).addEventListener("click", () => {
+    const c = $("canvas"), o = { code, key: code[3].toLowerCase(), bubbles: true, cancelable: true };
+    c.focus(); c.dispatchEvent(new KeyboardEvent("keydown", o)); c.dispatchEvent(new KeyboardEvent("keyup", o));
+  });
+  new Engine(cfg).startGame({ onProgress(now, all) {
+    if (started || !(all > 0)) return;
+    $("bar").firstChild.style.width = Math.min(100, now / all * 100) + "%";
+    $("msg").textContent = now >= all ? "家を組み立てています" : `読み込んでいます  ${mb(now)} / ${mb(all)} MB`;
+  } }).then(() => {
+    started = true;
+    $("ui").classList.add("on");
+    performance.mark("game");
+    // 最初の 1 枚が描けてから幕を外す
+    requestAnimationFrame(() => requestAnimationFrame(() => { performance.mark("shown"); $("load").classList.add("off"); $("hint").classList.add("on"); }));
+    const off = () => { $("hint").classList.remove("on"); for (const n of ["pointerdown", "keydown"]) removeEventListener(n, off, true); };
+    for (const n of ["pointerdown", "keydown"]) addEventListener(n, off, true);
+    setTimeout(() => $("hint").classList.remove("on"), 12000);
+  }, fail);
+  addEventListener("contextmenu", (e) => e.preventDefault());
+})();
+</script>
+</body>
+</html>
+
